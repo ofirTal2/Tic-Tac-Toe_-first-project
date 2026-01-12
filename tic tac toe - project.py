@@ -2,6 +2,12 @@ import turtle as t
 import random as r
 import pickle as p
 
+# create the screen and optimize drawing
+screen = t.Screen()
+screen.title("Tic Tac Toe")
+# disable automatic animation updates to speed drawing; call t.update() when a frame is ready
+t.tracer(0, 0)
+
 # a dict that contains coordinates for winning line
 frame_line = {(1, 1): (-100, 150), (1, 2): (0, 150), (1, 3): (100, 150),
               (2, 1): (-100, 50), (2, 2): (0, 50), (2, 3): (100, 50),
@@ -64,6 +70,9 @@ def tic_tac_toe():
     for cell, coord in frame_line.items():
         t.goto(coord[0] - 40, coord[1] + 30)
         t.write(cell)
+
+    # render the completed grid in one update (faster than animating every command)
+    t.update()
 
 # initial draw
 tic_tac_toe()
@@ -348,7 +357,8 @@ def load_state(filename=SAVE_FILE):
             DRAW_FN['X'](*cell)
         elif val == 2:
             DRAW_FN['O'](*cell)
-        t.update() # refresh screen after each draw
+    # refresh screen once after all marks are drawn
+    t.update()
 
     t.textinput("Loaded", f"Game loaded from {filename}. Press OK to continue.")
     return True
@@ -425,10 +435,12 @@ while turn < 9:
     if is_human_turn:
         r_row, r_col = get_human_move(current_symbol)
         DRAW_FN[current_symbol](r_row, r_col) # send the cell to the draw function (cross or circle)
+        t.update()
         turn += 1
     else:
         r_row, r_col = choose_computer_move(level, computer_symbol)
         DRAW_FN[current_symbol](r_row, r_col) # send the cell to the draw function (cross or circle)
+        t.update()
         turn += 1
 
 
